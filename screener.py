@@ -85,7 +85,10 @@ def to_195(df30: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
     # Kerze nur gelten lassen, wenn ihre letzte 15-Min-Kerze (12:30 bzw. 15:45) wirklich vorliegt.
     # Sonst wäre der Schlusskurs unvollständig und das Signal könnte sich später ändern.
     need = g["bar_no"].map({1: dt.time(12, 30), 2: dt.time(15, 45)})
-    ok = [t.time() >= n for t, n in zip(g["last_t"], need)]
+    # Nur für die Kerzen von HEUTE streng prüfen; ältere Kerzen sind in Yahoo vollständig bzw.
+    # haben höchstens Lücken, dann wird die letzte vorhandene 15-Min-Kerze genommen.
+    today = now.date()
+    ok = [(t.time() >= n) or (t.date() != today) for t, n in zip(g["last_t"], need)]
     return g[ok]
 
 
